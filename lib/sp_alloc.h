@@ -1012,6 +1012,8 @@ typedef struct {
   sp_int port;
   sp_int socktype;      /* SOCK_STREAM / SOCK_DGRAM */
   sp_int protocol;
+  const char *inspectname; /* the host as given, when it is not the numeric
+                              address: #inspect's "(localhost)"; else NULL */
 } sp_Addrinfo;
 /* Socket::Option: what #getsockopt answers. Spinel carries the integer-valued
    options only, so the payload is the int itself rather than a byte string. */

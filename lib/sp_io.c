@@ -2467,6 +2467,35 @@ const char *sp_sock_getaddress(const char *host) {SP_GC_ROOT_STR(host);
   return sp_str_from_bytes(ip, strlen(ip));
 }
 
+/* Addrinfo.tcp / .udp (stype SOCK_STREAM / SOCK_DGRAM) and Addrinfo.ip
+   (stype 0): the first address getaddrinfo answers for host, of any
+   family, as CRuby's Addrinfo takes it. A name is resolved here, not kept
+   in place of the address, and a host given otherwise than as the address
+   it resolves to ("localhost", "127.1") is kept for #inspect. .ip answers
+   no socket type or protocol, as CRuby's does. Socket::ResolutionError
+   when the name does not resolve. */
+sp_Addrinfo *sp_addrinfo_resolve(const char *host, sp_int port, sp_int stype) {SP_GC_ROOT_STR(host);
+  extern int sp_net_getaddrinfo_at(const char *host, int port, int want_family, int socktype, int idx,
+                                   int *family, int *stype, int *proto,
+                                   char *ipbuf, int ipcap, int *port_out);
+  extern sp_Addrinfo *sp_addrinfo_new(const char *ip, sp_int port, sp_int stype, sp_int is_unix);
+  int fam = 0, st = 0, proto = 0, p = 0;
+  char ip[64];
+  if (sp_net_getaddrinfo_at(host, (int)port, 0, (int)stype, 0, &fam, &st, &proto,
+                            ip, (int)sizeof ip, &p) != 0 || !ip[0]) {
+    sp_sock_raise_if_unresolved("getaddrinfo");
+    sp_raise_cls("SocketError", sp_sprintf("getaddrinfo: Name or service not known - %s", host ? host : ""));
+  }
+  sp_Addrinfo *a = sp_addrinfo_new(ip, port, stype, 0);
+  SP_GC_ROOT(a);
+  a->protocol = stype ? proto : 0;
+  if (host && strcmp(host, ip) != 0) {
+    const char *s = sp_sprintf("%s", host);
+    sp_gc_wb((void *)a); a->inspectname = sp_str_retained(s);
+  }
+  return a;
+}
+
 /* Socket.sockaddr_in(port, host) / Socket.pack_sockaddr_in: the packed
    sockaddr, as a byte string. It carries NUL bytes (a zero port octet, the
    sin_zero padding, an address with a zero octet), so it is built with

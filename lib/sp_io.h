@@ -378,6 +378,7 @@ sp_int sp_sock_named_const(const char *name, sp_int is_family);
 sp_int sp_sock_addrinfo_hint(sp_RbVal v, sp_int is_family);
 sp_PolyArray *sp_sock_getaddrinfo(const char *host, sp_int port, sp_int family, sp_int socktype);
 const char *sp_sock_getaddress(const char *host);
+sp_Addrinfo *sp_addrinfo_resolve(const char *host, sp_int port, sp_int stype);
 sp_Addrinfo *sp_sock_address(sp_File *f, sp_int peer);
 const char *sp_sock_getname(sp_File *f, sp_int peer);
 /* BasicSocket.do_not_reverse_lookup (shared by every socket class) and the

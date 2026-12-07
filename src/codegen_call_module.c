@@ -2089,17 +2089,18 @@ int emit_call_builtin_cmethod_arms(Compiler *c, int id, Buf *b, const NodeTable 
     if (tcn && is_exc_name(tcn) && sp_streq(name, "to_tty?") && argc == 0) {
       buf_puts(b, "(isatty(2) != 0)"); return 1;
     }
-    /* Addrinfo.tcp(host, port) / .udp(host, port) / .ip(host) / .unix(path) */
+    /* Addrinfo.tcp(host, port) / .udp(host, port) / .ip(host), the host
+       resolved (sp_addrinfo_resolve), and .unix(path) */
     if (tcn && sp_streq(tcn, "Addrinfo") && sp_feature_required("socket")) {
       int is_unix = sp_streq(name, "unix");
       if ((sp_streq(name, "tcp") || sp_streq(name, "udp")) && argc == 2) {
-        buf_puts(b, "sp_addrinfo_new("); emit_str_expr(c, argv[0], b); buf_puts(b, ", ");
+        buf_puts(b, "sp_addrinfo_resolve("); emit_str_expr(c, argv[0], b); buf_puts(b, ", ");
         emit_int_expr(c, argv[1], b);
-        buf_printf(b, ", sp_sock_const(\"%s\"), 0)", sp_streq(name, "udp") ? "SOCK_DGRAM" : "SOCK_STREAM");
+        buf_printf(b, ", sp_sock_const(\"%s\"))", sp_streq(name, "udp") ? "SOCK_DGRAM" : "SOCK_STREAM");
         return 1;
       }
       if (sp_streq(name, "ip") && argc == 1) {
-        buf_puts(b, "sp_addrinfo_new("); emit_str_expr(c, argv[0], b); buf_puts(b, ", 0, 0, 0)");
+        buf_puts(b, "sp_addrinfo_resolve("); emit_str_expr(c, argv[0], b); buf_puts(b, ", 0, 0)");
         return 1;
       }
       if (is_unix && argc == 1) {

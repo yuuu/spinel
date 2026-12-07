@@ -1,0 +1,21 @@
+true
+true
+true
+true 80 1 6
+#<Addrinfo: ADDR:80 TCP (localhost)>
+true
+true
+true
+true 53 2 17
+#<Addrinfo: ADDR:53 UDP (localhost)>
+true
+true
+true
+true 0 0 0
+#<Addrinfo: ADDR (localhost)>
+127.0.0.1
+#<Addrinfo: 127.0.0.1:8080 TCP (127.1)>
+#<Addrinfo: 127.0.0.1:80 TCP>
+#<Addrinfo: 127.0.0.1 TCP>
+#<Addrinfo: ::1 UDP>
+#<Addrinfo: ::1>
