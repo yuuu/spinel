@@ -1,0 +1,16 @@
+true
+"ping\n"
+TCPSocket
+:done
+true
+TCPSocket
+["boom", true]
+1
+[:broke, true]
+"hello\n"
+true
+[TCPServer, true]
+UDPSocket
+Socket
+[UNIXSocket, UNIXServer]
+"UDPSocket"

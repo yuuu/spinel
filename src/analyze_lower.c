@@ -97,6 +97,8 @@ static const Lowering lowerings[LW__COUNT] = {
     desugar_marshal_restore_at, desugar_marshal_restore_left, "`Marshal.restore`", desugar_marshal_restore_gate },
   [LW_SOCKET_OPEN] = { "desugar_socket_open", 0, { NK_CallNode },
     desugar_socket_open_at, desugar_socket_open_left, "a blockless `TCPSocket.open` and the other socket classes'", desugar_socket_open_gate },
+  [LW_SOCKET_OPEN_BLOCK] = { "desugar_socket_open_block", 0, { NK_CallNode },
+    desugar_socket_open_block_at, desugar_socket_open_block_left, "`TCPSocket.open(h, p) { |s| }` and the other socket classes'", desugar_socket_open_block_gate },
   [LW_SYSTEM_OPTIONS] = { "desugar_system_options", 0, { NK_CallNode },
     desugar_system_options_at, desugar_system_options_left, "`system(cmd, out: ..)`", desugar_system_options_gate },
   [LW_IO_POPEN_BLOCK] = { "desugar_io_popen_block", 0, { NK_CallNode },

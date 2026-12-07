@@ -17540,7 +17540,7 @@ static int is_socket_constructor_class(const char *n) {
 /* TCPSocket.open(host, port) and the other socket classes' open without a
    block -> .new: the same constructor by another name, which otherwise
    reached the private Kernel#open. The block form, which also closes the
-   socket when the block returns, keeps its call. A program defining a
+   socket when the block returns, is desugar_socket_open_block's. A program defining a
    class method named open on a class of its own with one of these names
    keeps its call too. */
 int desugar_socket_open_gate(Compiler *c, LowerCtx *lc) {
@@ -17569,6 +17569,44 @@ int desugar_socket_open_left(Compiler *c, LowerCtx *lc, int id) {
 int desugar_socket_open_at(Compiler *c, LowerCtx *lc, int id) {
   if (!desugar_socket_open_left(c, lc, id)) return 0;
   nt_node_set_str((NodeTable *)c->nt, id, "name", "new");
+  return 1;
+}
+
+/* TCPSocket.open(host, port) { |s| ... } and the other socket classes' open
+   with a block -> __sp_socket_open(TCPSocket.new(host, port)) { |s| ... }:
+   builtins/socket_open.rb, spliced by the parser for such a call
+   (LR_SOCKET_OPEN_BLOCK's rows), gives the block the socket and closes it
+   when the block ends, as CRuby's IO.open does. Only when that method is
+   there and desugar_socket_open would rename the blockless form (no class
+   method named open of the program's own on such a class). */
+int desugar_socket_open_block_gate(Compiler *c, LowerCtx *lc) {
+  if (!desugar_socket_open_gate(c, lc)) return 0;
+  const NodeTable *nt = c->nt;
+  const LowerRow *row = lower_row_of(LR_SOCKET_OPEN_BLOCK);
+  for (int id = 0; id < lc->n0; id++)
+    if (nt_kind(nt, id) == NK_DefNode && nt_ref(nt, id, "receiver") < 0 &&
+        nt_str(nt, id, "name") && sp_streq(nt_str(nt, id, "name"), row->target)) return 1;
+  return 0;
+}
+int desugar_socket_open_block_left(Compiler *c, LowerCtx *lc, int id) {
+  return lower_row_nt(c->nt, id, LR_SOCKET_OPEN_BLOCK) != NULL;
+}
+int desugar_socket_open_block_at(Compiler *c, LowerCtx *lc, int id) {
+  const LowerRow *r = lower_row_nt(c->nt, id, LR_SOCKET_OPEN_BLOCK);
+  if (!r) return 0;
+  NodeTable *nt = (NodeTable *)c->nt;
+  int mk = nt_new_node(nt, "CallNode"), args = nt_new_node(nt, "ArgumentsNode");
+  if (mk < 0 || args < 0) return 0;
+  /* the socket is made by new, with the receiver and arguments open was given */
+  nt_copy_loc(nt, mk, id);
+  nt_node_set_ref(nt, mk, "receiver", nt_ref(nt, id, "receiver"));
+  nt_node_set_str(nt, mk, "name", "new");
+  nt_node_set_ref(nt, mk, "arguments", nt_ref(nt, id, "arguments"));
+  nt_node_set_ref(nt, mk, "block", -1);
+  nt_node_set_arr(nt, args, "arguments", &mk, 1);
+  nt_node_set_ref(nt, id, "receiver", -1);
+  nt_node_set_str(nt, id, "name", r->target);
+  nt_node_set_ref(nt, id, "arguments", args);
   return 1;
 }
 
@@ -44635,6 +44673,7 @@ static void an_phase_desugar_register(Compiler *c) {
   lower_run(c, &lc, LW_THREAD_START);               /* Thread.start / .fork -> Thread.new */
   lower_run(c, &lc, LW_MARSHAL_RESTORE);            /* Marshal.restore -> Marshal.load */
   lower_run(c, &lc, LW_SOCKET_OPEN);                /* TCPSocket.open(h, p) -> TCPSocket.new(h, p) */
+  lower_run(c, &lc, LW_SOCKET_OPEN_BLOCK);          /* TCPSocket.open(h, p) { } -> __sp_socket_open(TCPSocket.new(h, p)) { } */
   lower_run(c, &lc, LW_SYSTEM_OPTIONS);             /* system(..., out:) -> spawn + wait */
   lower_run(c, &lc, LW_IO_POPEN_BLOCK);             /* IO.popen(cmd) { } -> pipe + spawn + wait */
   lower_run(c, &lc, LW_USER_BACKTICK);              /* `cmd` -> `("cmd") beside a def of ` */

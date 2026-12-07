@@ -764,9 +764,8 @@ before each `read(2)`.
   `exception: false` forms) is supported.
 - `SOCKSSocket` does not exist (CRuby only defines it when built with the
   SOCKS library, so a program cannot rely on it either).
-- Missing class methods: `.open` with a block (which closes the socket when
-  the block returns), and `Socket.tcp` / `Socket.unix` with one (both are
-  refused at compile time), `.gethostbyname`, `Socket.getservbyname`.
+- Missing class methods: `Socket.tcp` / `Socket.unix` with a block
+  (refused at compile time), `.gethostbyname`, `Socket.getservbyname`.
 - `TCPServer.new` takes no backlog argument (the listen backlog is fixed);
   `TCPSocket.new` has no four-argument local-address form.
 - A class Spinel recognizes but has not implemented reports the missing

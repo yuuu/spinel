@@ -794,6 +794,7 @@ int boxed_stat_reader(const char *n); /* mtime, atime, ftype */
 enum {
   LR_SYSTEM_OPTIONS,   /* desugar_system_options */
   LR_POPEN_BLOCK,      /* desugar_io_popen_block */
+  LR_SOCKET_OPEN_BLOCK, /* desugar_socket_open_block */
   LR_FOREACH_FIRST,    /* desugar_dir_surface's File.foreach(..).first(n) */
   LR_ENUM_WALK,        /* desugar_enum_walk_calls */
   LR_STR_WALK,         /* the String walk with an index (desugar_iter_receivers) */
